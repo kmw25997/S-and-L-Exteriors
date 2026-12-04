@@ -10,6 +10,7 @@ interface NewQuoteNotificationProps {
   name?: string
   phone?: string
   email?: string
+  location?: string
   service?: string
   message?: string
 }
@@ -22,7 +23,7 @@ const serviceLabels: Record<string, string> = {
   'interior-painting': 'Interior Painting',
 }
 
-const NewQuoteNotificationEmail = ({ name, phone, email, service, message }: NewQuoteNotificationProps) => (
+const NewQuoteNotificationEmail = ({ name, phone, email, location, service, message }: NewQuoteNotificationProps) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>New quote request from {name || 'a customer'} for {service ? (serviceLabels[service] || service) : 'a service'}</Preview>
@@ -38,6 +39,8 @@ const NewQuoteNotificationEmail = ({ name, phone, email, service, message }: New
           <Text style={value}>{phone || 'Not provided'}</Text>
           <Text style={label}>Email</Text>
           <Text style={value}>{email || 'Not provided'}</Text>
+          <Text style={label}>City and state</Text>
+          <Text style={value}>{location || 'Not provided'}</Text>
           <Text style={label}>Service</Text>
           <Text style={value}>{service ? (serviceLabels[service] || service) : 'Not specified'}</Text>
           {message ? (
@@ -63,6 +66,7 @@ export const template = {
     name: 'John Smith',
     phone: '(630) 555-1234',
     email: 'john@example.com',
+    location: 'Hinckley, IL',
     service: 'roofing',
     message: 'Looking to replace my roof after storm damage. About 2,000 sq ft ranch.',
   },

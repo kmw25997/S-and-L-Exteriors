@@ -11,6 +11,7 @@ const QuoteSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
   phone: z.string().trim().min(10, "Phone must be at least 10 digits").max(20),
   email: z.string().trim().email("Invalid email").max(255).optional().or(z.literal("")),
+  location: z.string().trim().max(150).optional().or(z.literal("")),
   service: z.enum(["roofing", "siding", "gutters", "exterior-painting", "interior-painting"]),
   message: z.string().trim().max(2000).optional().or(z.literal("")),
 });
@@ -53,7 +54,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { name, phone, email, service, message } = parsed.data;
+    const { name, phone, email, location, service, message } = parsed.data;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -89,6 +90,7 @@ Deno.serve(async (req) => {
       name,
       phone,
       email: email || null,
+      location: location || null,
       service,
       message: spam ? `[SPAM] ${message || ""}` : message || null,
     });
@@ -112,7 +114,7 @@ Deno.serve(async (req) => {
     // Send email notification to both site owners
     const quoteId = crypto.randomUUID();
     const notifyRecipients = ["kmw25997@gmail.com", "freeinsp.sle@gmail.com"];
-    const emailTemplateData = { name, phone, email: email || "", service, message: message || "" };
+    const emailTemplateData = { name, phone, email: email || "", location: location || "", service, message: message || "" };
 
     for (const recipient of notifyRecipients) {
       const { error: emailError } = await supabase.functions.invoke("send-transactional-email", {
