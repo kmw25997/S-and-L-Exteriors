@@ -24,7 +24,7 @@ const QuoteForm = () => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(formData.email.trim())) return "Please enter a valid email address.";
     }
-    if (formData.location.trim().length < 2) return "Please enter your city and state.";
+    if (formData.location.trim().length < 2) return "Please enter your city.";
     if (!formData.service) return "Please select a service.";
     return "";
   };
@@ -97,7 +97,7 @@ const QuoteForm = () => {
         <input type="email" placeholder="Email" value={formData.email}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={inputClass} />
       </div>
-      <input type="text" placeholder="City and state" aria-label="City and state" required maxLength={150} value={formData.location}
+      <input type="text" placeholder="City" aria-label="City" required maxLength={150} value={formData.location}
         onChange={(e) => setFormData({ ...formData, location: e.target.value })} className={inputClass} />
       <select required value={formData.service}
         onChange={(e) => setFormData({ ...formData, service: e.target.value })}
