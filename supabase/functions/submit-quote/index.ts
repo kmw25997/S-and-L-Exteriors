@@ -15,6 +15,17 @@ const QuoteSchema = z.object({
   message: z.string().trim().max(2000).optional().or(z.literal("")),
 });
 
+const SPAM_EMAIL_DOMAINS = ["automaxrevenue.com", "grovelandingco.co", "tokenbanditstudio.com"];
+const SPAM_EMAILS = ["porchlightsites@posteo.com"];
+const SPAM_PHONES = ["4786062782", "5177818565", "9147049751", "3057207894"];
+
+function isSpam(email: string | undefined, phone: string): boolean {
+  const e = (email || "").toLowerCase();
+  const domain = e.split("@")[1] || "";
+  const digits = phone.replace(/\D/g, "");
+  return SPAM_EMAILS.includes(e) || SPAM_EMAIL_DOMAINS.includes(domain) || SPAM_PHONES.includes(digits);
+}
+
 const RATE_LIMIT_WINDOW_MINUTES = 60;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 
@@ -73,12 +84,13 @@ Deno.serve(async (req) => {
     await supabase.from("quote_rate_limits").insert({ ip_address: clientIp });
 
     // --- Insert quote request ---
+    const spam = isSpam(email, phone);
     const { error: dbError } = await supabase.from("quote_requests").insert({
       name,
       phone,
       email: email || null,
       service,
-      message: message || null,
+      message: spam ? `[SPAM] ${message || ""}` : message || null,
     });
 
     if (dbError) {
@@ -86,6 +98,14 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({ error: "Failed to save your request. Please try again." }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (spam) {
+      console.warn(`Blocked spam quote notification from ${email || phone}`);
+      return new Response(
+        JSON.stringify({ success: true }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
